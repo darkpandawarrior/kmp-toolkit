@@ -1,0 +1,11 @@
+.gradle/
+build/
+local.properties
+.idea/
+*.iml
+*.log
+.kotlin/
+.ravi/
+dist/
+app/screenshots/*_actual.png
+app/screenshots/*_compare.png
