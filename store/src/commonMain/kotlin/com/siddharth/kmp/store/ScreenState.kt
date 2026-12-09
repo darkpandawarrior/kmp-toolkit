@@ -9,7 +9,7 @@ import kotlin.time.Instant
  * `when` can render. Produced by [DecisionEngine.decide] from a [StoreData] snapshot + [Connectivity].
  *
  * Original implementation of the offline-first screen-state pattern — the concept is a common one; this
- * is a clean-room, dependency-free take (no Store5, no HTTP client) for the MIT toolkit.
+ * is a clean-room, dependency-free take (no Store5, no HTTP client) for the Apache-2.0 toolkit.
  */
 sealed interface ScreenState<out T> {
     /** Initial load — nothing to show yet. */

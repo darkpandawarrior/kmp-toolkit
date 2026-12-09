@@ -19,7 +19,7 @@ pluginManagement {
 }
 
 plugins {
-    // Build scans. Free for everyone at scans.gradle.com, and this repo is MIT, so the OSS terms
+    // Build scans. Free for everyone at scans.gradle.com, and this repo is Apache-2.0, so the OSS terms
     // apply without qualification.
     //
     // PUBLISHED FROM CI ONLY, deliberately. A build scan carries the environment it ran in -
