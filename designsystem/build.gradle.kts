@@ -36,7 +36,7 @@ kotlin {
     android {
         namespace = "com.siddharth.kmp.designsystem"
         compileSdk {
-            version = release(37) { minorApiLevel = 1 }
+            version = release(37) { minorApiLevel = 2 }
         }
         minSdk = 24
         // Runs commonTest on the JVM host (no device) against a stubbed android.jar — the
