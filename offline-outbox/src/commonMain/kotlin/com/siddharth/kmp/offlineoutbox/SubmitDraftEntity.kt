@@ -1,6 +1,6 @@
 package com.siddharth.kmp.offlineoutbox
 
-import androidx.room.Entity
+import androidx.room3.Entity
 
 // Durable draft row. Composite PK: (formKey, uniqueKey), idempotent upsert.
 @Entity(tableName = "submit_drafts", primaryKeys = ["formKey", "uniqueKey"])

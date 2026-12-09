@@ -53,6 +53,53 @@ private class FakeOpOutboxDao : OpOutboxDao {
                 if (it.id == id) it.copy(status = OpStatus.PENDING.name, attempts = 0, lastError = null) else it
             }
     }
+
+    override fun observeAll(): Flow<List<OpOutboxEntity>> = rows.map { list -> list.sortedBy { it.seq } }
+
+    override suspend fun pendingLimit(limit: Int): List<OpOutboxEntity> = pending().take(limit)
+
+    override suspend fun seqOf(id: String): Long? = rows.value.firstOrNull { it.id == id }?.seq
+
+    override suspend fun deleteLaterOfTypes(
+        entityId: String,
+        seq: Long,
+        types: List<String>,
+    ): Int {
+        val doomed = rows.value.filter { it.entityId == entityId && it.status == "PENDING" && it.type in types && it.seq > seq }
+        rows.value = rows.value - doomed.toSet()
+        return doomed.size
+    }
+
+    override suspend fun rebase(
+        entityId: String,
+        from: Long,
+        to: Long,
+    ) {
+        rows.value =
+            rows.value.map {
+                if (it.entityId == entityId && it.status == "PENDING" && it.baseVersion == from) it.copy(baseVersion = to) else it
+            }
+    }
+
+    override suspend fun rebaseAll(
+        entityId: String,
+        to: Long,
+    ) {
+        rows.value = rows.value.map { if (it.entityId == entityId && it.status == "PENDING") it.copy(baseVersion = to) else it }
+    }
+
+    override suspend fun entitiesWithPending(types: List<String>): List<String> =
+        rows.value
+            .filter { it.status == "PENDING" && it.type in types }
+            .map { it.entityId }
+            .distinct()
+
+    override suspend fun deadLetter(
+        id: String,
+        error: String?,
+    ) {
+        rows.value = rows.value.map { if (it.id == id) it.copy(status = OpStatus.DEAD.name, lastError = error) else it }
+    }
 }
 
 private class Transient : RuntimeException("offline")
@@ -142,5 +189,41 @@ class RoomOpOutboxTest {
 
             assertEquals(listOf("A"), outbox.pending().first().map { it.payload })
             assertTrue(outbox.deadLetters().isEmpty())
+        }
+
+    @Test
+    fun enqueue_with_entity_keeps_entityId_and_baseVersion_on_the_entry() =
+        runTest {
+            val outbox = RoomOpOutbox(FakeOpOutboxDao())
+            outbox.enqueue("rename", "x", entityId = "task-7", baseVersion = 4)
+            outbox.enqueue("plain", "y")
+
+            val live = outbox.pending().first()
+
+            assertEquals("task-7", live[0].entityId)
+            assertEquals(4L, live[0].baseVersion)
+            // The two-argument enqueue is unchanged: no entity, no version.
+            assertEquals("", live[1].entityId)
+            assertEquals(0L, live[1].baseVersion)
+        }
+
+    @Test
+    fun a_conflict_drops_later_guarded_ops_of_the_same_entity_only() =
+        runTest {
+            val dao = FakeOpOutboxDao()
+            val outbox = RoomOpOutbox(dao)
+            val first = outbox.enqueue("rename", "1", entityId = "t1", baseVersion = 1)
+            outbox.enqueue("rename", "2", entityId = "t1", baseVersion = 1)
+            outbox.enqueue("note", "3", entityId = "t1", baseVersion = 1)
+            outbox.enqueue("rename", "4", entityId = "t2", baseVersion = 1)
+
+            val dropped = dao.deleteLaterOfTypes("t1", dao.seqOf(first)!!, listOf("rename"))
+            dao.rebaseAll("t1", 9)
+
+            assertEquals(1, dropped)
+            val live = outbox.pending().first()
+            assertEquals(listOf("1", "3", "4"), live.map { it.payload })
+            assertEquals(listOf(9L, 9L, 1L), live.map { it.baseVersion })
+            assertEquals(listOf("t1", "t2"), dao.entitiesWithPending(listOf("rename")))
         }
 }
