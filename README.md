@@ -199,4 +199,4 @@ API docs: [darkpandawarrior.github.io/kmp-toolkit](https://darkpandawarrior.gith
 
 Pinned in `gradle/libs.versions.toml` at the time of writing: Kotlin 2.5.0, AGP 9.6.0-alpha08, Compose Multiplatform 1.13.0, Ktor 3.6.1, Koin 4.2.2, kotlinx-coroutines 1.11.0, Room 2.8.5. The toolkit itself is version 2.0.0 (`VERSION`).
 
-MIT licence.
+Apache License 2.0. See `LICENSE`.

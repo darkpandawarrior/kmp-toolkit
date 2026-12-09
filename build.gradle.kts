@@ -247,7 +247,7 @@ subprojects {
             url.set("https://github.com/darkpandawarrior/kmp-toolkit")
             licenses {
                 license {
-                    name.set("MIT License")
+                    name.set("Apache License, Version 2.0")
                     url.set("https://github.com/darkpandawarrior/kmp-toolkit/blob/main/LICENSE")
                     distribution.set("repo")
                 }
