@@ -225,10 +225,6 @@ performance:
     active: false                 # Vararg spreading is idiomatic Kotlin at several engine and
                                   # DI call sites; the array-copy cost is irrelevant at these
                                   # call frequencies.
-  ForEachOnRange:
-    excludes: *notOurs
-    active: true                  # `(0..n).forEach` allocates; `for (i in 0..n)` does not and
-                                  # is not less readable.
 
 # -----------------------------------------------------------------------------
 style:

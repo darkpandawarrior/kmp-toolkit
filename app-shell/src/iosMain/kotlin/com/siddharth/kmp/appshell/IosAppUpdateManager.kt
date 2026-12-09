@@ -47,8 +47,8 @@ class IosAppUpdateManager(
     override suspend fun completeFlexibleUpdate() = Unit
 
     private companion object {
-        val VERSION_REGEX = Regex("\"version\"\\s*:\\s*\"([^\"]+)\"")
-        val TRACK_ID_REGEX = Regex("\"trackId\"\\s*:\\s*(\\d+)")
+        val VERSION_REGEX = Regex(""""version"\s*:\s*"([^"]+)"""")
+        val TRACK_ID_REGEX = Regex(""""trackId"\s*:\s*(\d+)""")
 
         fun isNewer(
             store: String,
