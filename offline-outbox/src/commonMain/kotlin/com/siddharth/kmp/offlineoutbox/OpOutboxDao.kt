@@ -1,10 +1,13 @@
 package com.siddharth.kmp.offlineoutbox
 
-import androidx.room.Dao
-import androidx.room.Insert
-import androidx.room.Query
+import androidx.room3.Dao
+import androidx.room3.Insert
+import androidx.room3.Query
 import kotlinx.coroutines.flow.Flow
 
+// 16 functions: the original eight plus the entity-aware queries a sync engine needs. Splitting a DAO
+// would split one table across two interfaces for no gain.
+@Suppress("TooManyFunctions")
 @Dao
 interface OpOutboxDao {
     @Insert
@@ -38,4 +41,51 @@ interface OpOutboxDao {
 
     @Query("UPDATE op_outbox SET status = 'PENDING', attempts = 0, lastError = NULL WHERE id = :id")
     suspend fun requeue(id: String)
+
+    // ---- entity-aware queries, used by a sync engine (see the offline-sync module) ----
+
+    /** Every op, live and dead, oldest-first. */
+    @Query("SELECT * FROM op_outbox ORDER BY seq ASC")
+    fun observeAll(): Flow<List<OpOutboxEntity>>
+
+    /** At most [limit] PENDING ops, oldest-first. */
+    @Query("SELECT * FROM op_outbox WHERE status = 'PENDING' ORDER BY seq ASC LIMIT :limit")
+    suspend fun pendingLimit(limit: Int): List<OpOutboxEntity>
+
+    @Query("SELECT seq FROM op_outbox WHERE id = :id")
+    suspend fun seqOf(id: String): Long?
+
+    /** Drop PENDING ops of [entityId] queued after [seq] whose type is in [types]. Returns how many. */
+    @Query("DELETE FROM op_outbox WHERE entityId = :entityId AND status = 'PENDING' AND type IN (:types) AND seq > :seq")
+    suspend fun deleteLaterOfTypes(
+        entityId: String,
+        seq: Long,
+        types: List<String>,
+    ): Int
+
+    /** Move PENDING ops of [entityId] based on version [from] onto version [to]. */
+    @Query("UPDATE op_outbox SET baseVersion = :to WHERE entityId = :entityId AND status = 'PENDING' AND baseVersion = :from")
+    suspend fun rebase(
+        entityId: String,
+        from: Long,
+        to: Long,
+    )
+
+    /** Move every PENDING op of [entityId] onto version [to]. */
+    @Query("UPDATE op_outbox SET baseVersion = :to WHERE entityId = :entityId AND status = 'PENDING'")
+    suspend fun rebaseAll(
+        entityId: String,
+        to: Long,
+    )
+
+    /** Entities that still have a PENDING op of one of [types]; a pull must not overwrite them. */
+    @Query("SELECT DISTINCT entityId FROM op_outbox WHERE status = 'PENDING' AND type IN (:types)")
+    suspend fun entitiesWithPending(types: List<String>): List<String>
+
+    /** Dead-letter without charging another attempt (the server said no; it is not a retry). */
+    @Query("UPDATE op_outbox SET status = 'DEAD', lastError = :error WHERE id = :id")
+    suspend fun deadLetter(
+        id: String,
+        error: String?,
+    )
 }

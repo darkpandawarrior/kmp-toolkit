@@ -5,7 +5,7 @@
 One repo of small Kotlin Multiplatform libraries, each pulled out of an app of mine once a second app needed the same code. There is no framework here. `result` is a typed `Result<D, E>`, `mvi-core` is a ViewModel base, `payments-api` is a gateway contract with twenty adapters behind it.
 
 <!-- module-counts:begin -->
-> **At a glance:** **46 modules**, comprising **26 core/leaf modules**
+> **At a glance:** **47 modules**, comprising **27 core/leaf modules**
 > and **20 payment-gateway provider modules**. Generated from `settings.gradle.kts`.
 <!-- module-counts:end -->
 
@@ -71,7 +71,8 @@ Every module builds as a Kotlin Multiplatform library unless noted. Open the mod
 | `netlog` | In-memory Ktor request logger with credential redaction and `toCurl()` |
 | `auth` | `TokenStore`: an in-memory token and a persisted one over any `Settings` |
 | `settings` | Encrypted key/value settings behind multiplatform-settings' `Settings` |
-| `offline-outbox` | Room-backed submit outbox with retry on reconnect. Targets watchOS as well |
+| `offline-outbox` | Room-backed submit outbox and FIFO operation log with retry on reconnect. Targets watchOS as well |
+| `offline-sync` | Sync engine over the outbox: batches, backoff with jitter, a conflict policy as data, a change-feed pull, dead-lettering. Ported from the outbox-demo core |
 
 **Security and device**
 
@@ -141,6 +142,7 @@ graph LR
   llm_chat["llm-chat"] --> settings["settings"]
   app_shell_location_gms["app-shell-location-gms"] --> app_shell["app-shell"]
   payments_api["payments-api"] --> common["common"]
+  offline_sync["offline-sync"] --> offline_outbox["offline-outbox"]
   charts["charts"] --> designsystem["designsystem"]
   provider_stripe["provider:stripe"] --> payments_api["payments-api"]
   provider_stripe["provider:stripe"] --> common["common"]
@@ -184,7 +186,7 @@ graph LR
   provider_xendit["provider:xendit"] --> network["network"]
 ```
 
-_46 modules, 64 internal dependencies._
+_47 modules, 65 internal dependencies._
 <!-- module-graph:end -->
 
 ## CI and quality

@@ -123,6 +123,7 @@ include(":app-shell")
 include(":app-shell-location-gms")
 include(":payments-api")
 include(":offline-outbox")
+include(":offline-sync")
 include(":store")
 include(":bots-policy")
 // :charts is deliberately NOT part of :designsystem - that module is consumed by Doori's Wear

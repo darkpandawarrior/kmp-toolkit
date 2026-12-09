@@ -23,7 +23,7 @@ androidx-test-ext-junit = "1.4.0-alpha04"
 mockk = "1.14.13"
 turbine = "1.2.1"
 ksp = "2.3.15"
-room = "2.8.5"
+room3 = "3.0.3"
 sqlite-bundled = "2.8.0-alpha04"
 stripe = "24.1.0"
 play-services-wallet = "20.0.0"
@@ -198,10 +198,12 @@ androidx-credentials = { module = "androidx.credentials:credentials", version.re
 androidx-credentials-play-services-auth = { module = "androidx.credentials:credentials-play-services-auth", version.ref = "androidx-credentials" }
 googleid = { module = "com.google.android.libraries.identity.googleid:googleid", version.ref = "googleid" }
 
-# — offline-outbox (Room KMP — first Room module in the monorepo, versions match Doori's) —
-room-runtime = { module = "androidx.room:room-runtime", version.ref = "room" }
-room-compiler = { module = "androidx.room:room-compiler", version.ref = "room" }
+# — offline-outbox, offline-sync (Room 3, androidx.room3: KMP with JS and WasmJs; a Room 2 consumer keeps its own Room, the packages differ) —
+room3-runtime = { module = "androidx.room3:room3-runtime", version.ref = "room3" }
+room3-compiler = { module = "androidx.room3:room3-compiler", version.ref = "room3" }
 sqlite-bundled = { module = "androidx.sqlite:sqlite-bundled", version.ref = "sqlite-bundled" }
+kotlinx-browser = { module = "org.jetbrains.kotlinx:kotlinx-browser", version = "0.6.1" }
+sqlite-web = { module = "androidx.sqlite:sqlite-web", version.ref = "sqlite-bundled" }
 
 # — Calf: adaptive CMP components. Taking ONLY file-picker + io. Apache-2.0, full wasmJs.
 #   Closes a real gap: there is no SAF/file-picker abstraction anywhere in the toolkit
@@ -233,7 +235,7 @@ androidLibrary = { id = "com.android.library", version.ref = "agp" }
 composeMultiplatform = { id = "org.jetbrains.compose", version.ref = "compose-multiplatform" }
 composeCompiler = { id = "org.jetbrains.kotlin.plugin.compose", version.ref = "kotlin" }
 ksp = { id = "com.google.devtools.ksp", version.ref = "ksp" }
-room = { id = "androidx.room", version.ref = "room" }
+room3 = { id = "androidx.room3", version.ref = "room3" }
 kotlinSerialization = { id = "org.jetbrains.kotlin.plugin.serialization", version.ref = "kotlin" }
 # API docs for all 37 modules — aggregated into one browsable site by the root project.
 dokka = { id = "org.jetbrains.dokka", version.ref = "dokka" }

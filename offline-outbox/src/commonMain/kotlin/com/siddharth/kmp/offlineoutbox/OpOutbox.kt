@@ -27,6 +27,18 @@ interface OpOutbox {
         payload: String,
     ): String
 
+    /**
+     * [enqueue] for an op about one entity: [entityId] groups ops for FIFO-per-entity batching and
+     * [baseVersion] is the entity version the change was made against (for a version-checked write).
+     * The default drops both, so an [OpOutbox] written before schema v3 keeps compiling and behaving.
+     */
+    suspend fun enqueue(
+        type: String,
+        payload: String,
+        entityId: String,
+        baseVersion: Long,
+    ): String = enqueue(type, payload)
+
     /** Observe live (non-dead) queue contents, oldest-first — drives a "N pending" sync indicator. */
     fun pending(): Flow<List<OpEntry>>
 
@@ -62,6 +74,8 @@ data class OpEntry(
     val status: OpStatus,
     val lastError: String?,
     val createdAtMs: Long,
+    val entityId: String = "",
+    val baseVersion: Long = 0,
 )
 
 enum class OpStatus { PENDING, DEAD }
