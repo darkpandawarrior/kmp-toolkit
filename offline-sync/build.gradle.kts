@@ -13,6 +13,10 @@ kotlin {
     jvm()
     iosArm64()
     iosSimulatorArm64()
+    @OptIn(org.jetbrains.kotlin.gradle.ExperimentalWasmDsl::class)
+    wasmJs {
+        browser()
+    }
     watchosArm64()
     watchosSimulatorArm64()
     watchosDeviceArm64()
@@ -21,7 +25,7 @@ kotlin {
     android {
         namespace = "com.siddharth.kmp.offlinesync"
         compileSdk {
-            version = release(37) { minorApiLevel = 1 }
+            version = release(37) { minorApiLevel = 2 }
         }
         minSdk = 24
         withHostTest {}
