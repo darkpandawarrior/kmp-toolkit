@@ -13,10 +13,17 @@ import kotlin.uuid.Uuid
 class RoomOpOutbox(
     private val dao: OpOutboxDao,
 ) : OpOutbox {
+    override suspend fun enqueue(
+        type: String,
+        payload: String,
+    ): String = enqueue(type, payload, entityId = "", baseVersion = 0)
+
     @OptIn(ExperimentalUuidApi::class)
     override suspend fun enqueue(
         type: String,
         payload: String,
+        entityId: String,
+        baseVersion: Long,
     ): String {
         val id = Uuid.random().toString()
         dao.insert(
@@ -28,6 +35,8 @@ class RoomOpOutbox(
                 status = OpStatus.PENDING.name,
                 lastError = null,
                 createdAtMs = epochMillis(),
+                entityId = entityId,
+                baseVersion = baseVersion,
             ),
         )
         RoomChangeBus.notify(TABLE)
@@ -80,6 +89,8 @@ class RoomOpOutbox(
             status = OpStatus.valueOf(status),
             lastError = lastError,
             createdAtMs = createdAtMs,
+            entityId = entityId,
+            baseVersion = baseVersion,
         )
 
     private companion object {

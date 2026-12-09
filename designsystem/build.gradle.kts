@@ -36,7 +36,7 @@ kotlin {
     android {
         namespace = "com.siddharth.kmp.designsystem"
         compileSdk {
-            version = release(37) { minorApiLevel = 1 }
+            version = release(37) { minorApiLevel = 2 }
         }
         minSdk = 24
         // Runs commonTest on the JVM host (no device) against a stubbed android.jar — the
@@ -60,6 +60,8 @@ kotlin {
             implementation(libs.material.icons.core)
             // StepTimeline/PayloadCard row lists.
             implementation(libs.kotlinx.collections.immutable)
+            // Hct for the palette layer's derived role colours (theme/ColorMath.kt).
+            implementation(libs.materialkolor)
             // AdaptiveNavigationShell. Publishes android/ios/jvm/wasmJs, so it sits in commonMain
             // rather than behind an expect/actual.
             implementation(libs.compose.adaptive.navigation.suite)

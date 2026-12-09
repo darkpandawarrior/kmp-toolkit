@@ -12,7 +12,7 @@ kotlin {
     android {
         namespace = "com.siddharth.kmp.settings"
         compileSdk {
-            version = release(37) { minorApiLevel = 1 }
+            version = release(37) { minorApiLevel = 2 }
         }
         minSdk = 24
         withHostTest {}

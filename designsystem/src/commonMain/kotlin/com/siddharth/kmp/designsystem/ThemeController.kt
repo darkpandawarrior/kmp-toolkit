@@ -1,5 +1,6 @@
 package com.siddharth.kmp.designsystem
 
+import com.siddharth.kmp.designsystem.theme.ThemeVariant
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -19,16 +20,29 @@ interface ThemeStore {
 
     /** Persist the user's dark-mode choice. */
     fun setDark(dark: Boolean)
+
+    /** The persisted [ThemeVariant.id], or null if none was chosen. Default keeps old stores source-compatible. */
+    fun variantId(): String? = null
+
+    /** Persist the chosen [ThemeVariant.id]. Default is a no-op for stores that predate variants. */
+    fun setVariantId(id: String) {}
 }
 
 /** Default seam: holds the choice for the process lifetime only. */
 object InMemoryThemeStore : ThemeStore {
     private var value: Boolean? = null
+    private var variant: String? = null
 
     override fun darkOverride(): Boolean? = value
 
     override fun setDark(dark: Boolean) {
         value = dark
+    }
+
+    override fun variantId(): String? = variant
+
+    override fun setVariantId(id: String) {
+        variant = id
     }
 }
 
@@ -51,4 +65,14 @@ class ThemeController(
     }
 
     fun toggle() = setDark(!_isDark.value)
+
+    private val _variant = MutableStateFlow(ThemeVariant.fromId(store.variantId()))
+
+    /** The chosen palette variant; [ThemeVariant.DEFAULT] until the user picks one. */
+    val variant: StateFlow<ThemeVariant> = _variant.asStateFlow()
+
+    fun setVariant(variant: ThemeVariant) {
+        _variant.value = variant
+        store.setVariantId(variant.id)
+    }
 }
