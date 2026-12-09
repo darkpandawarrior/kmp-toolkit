@@ -19,7 +19,7 @@ private val structuredOutputJson =
     }
 
 /** ```json ... ``` (or a bare fence) around an otherwise-valid reply — the single most common way a chat-tuned model wraps structured output it was asked not to explain. */
-private val jsonFence = Regex("```(?:json)?\\s*([\\s\\S]*?)```")
+private val jsonFence = Regex("""```(?:json)?\s*([\s\S]*?)```""")
 
 /**
  * Turns "parse a typed [T] out of a model's free-text reply" from a hand-rolled regex scrape (the
@@ -83,8 +83,13 @@ class StructuredOutput<T>(
         hintedPrompt: String,
         badReply: String,
     ): String =
-        "$hintedPrompt\n\nYour previous reply could not be parsed as that JSON shape:\n$badReply\n" +
-            "Reply again with ONLY corrected JSON matching the shape above."
+        listOf(
+            hintedPrompt,
+            "",
+            "Your previous reply could not be parsed as that JSON shape:",
+            badReply,
+            "Reply again with ONLY corrected JSON matching the shape above.",
+        ).joinToString("\n")
 
     private fun schemaHint(): String {
         val descriptor = serializer.descriptor

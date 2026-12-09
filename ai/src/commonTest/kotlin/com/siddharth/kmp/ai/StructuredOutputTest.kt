@@ -48,7 +48,9 @@ class StructuredOutputTest {
     @Test
     fun strips_a_markdown_json_fence_the_model_wrapped_the_reply_in() =
         runTest {
-            val fenced = "```json\n{\"title\":\"Engineer\",\"company\":\"Acme\"}\n```"
+            val fenced = """```json
+{"title":"Engineer","company":"Acme"}
+```"""
             val generator = RecordingGenerator(listOf(Result.Success(fenced)))
             val structuredOutput = StructuredOutput(JobFields.serializer())
 
