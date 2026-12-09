@@ -49,3 +49,13 @@ class MotionTokensTest {
         assertEquals(500, spec.durationMillis)
     }
 }
+
+class DesignMotionScaleTest {
+    @Test
+    fun theOneScaleIs120_220_420() {
+        assertEquals(
+            listOf(120, 220, 420),
+            listOf(DesignTokens.Motion.FAST_MS, DesignTokens.Motion.MEDIUM_MS, DesignTokens.Motion.SLOW_MS),
+        )
+    }
+}
