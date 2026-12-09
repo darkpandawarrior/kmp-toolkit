@@ -68,13 +68,20 @@ object DesignTokens {
     }
 
     /**
-     * Motion tokens — one duration/easing scale so transitions feel like one app. Values follow the
-     * Material motion spec's short/medium buckets; the dashboard favours quick, low-drama motion.
+     * Motion tokens: the ONE duration scale for the family, 120 / 220 / 420 ms (the SINC-P design
+     * language scale, replacing the 90/160/240/360 set and the five app-local scales). Quick,
+     * low-drama motion that only explains a state change. Honour reduced motion through the single
+     * [LocalReducedMotion]; do not declare another. [MotionTokens] stays the M3-spec set for
+     * surfaces that must match the spec exactly.
      */
     object Motion {
-        const val INSTANT_MS = 90
-        const val FAST_MS = 160
-        const val MEDIUM_MS = 240
-        const val SLOW_MS = 360
+        /** Micro feedback: focus, press, chip and indicator changes. */
+        const val FAST_MS = 120
+
+        /** The default: screen enter/exit, counters, expanding content. */
+        const val MEDIUM_MS = 220
+
+        /** Large or emphasised moves: hero reveals, full-surface transitions. */
+        const val SLOW_MS = 420
     }
 }

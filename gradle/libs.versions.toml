@@ -42,6 +42,9 @@ dokka = "2.3.1"
 # android.jar that deliberately cannot render Compose, so Robolectric has nothing to render into.
 # The jvm() target does, and rendering there is 4-6x faster for skipping the Android environment.
 roborazzi = "1.81.0"
+# HCT colour maths (hue/chroma/tone) for the palette layer's derived roles. Publishes android, ios,
+# jvm and wasmJs, read off the Gradle module metadata.
+materialkolor = "5.0.1"
 composable-preview-scanner = "0.9.3"
 # Maven Central publishing: handles signing, POM, sources+javadoc jars and the Central Portal upload.
 vanniktechMavenPublish = "0.37.0"
@@ -138,6 +141,7 @@ zoomable = { module = "net.engawapg.lib:zoomable", version.ref = "zoomable" }
 # `runComposeUiTest` — the multiplatform Compose UI test harness. Reaches iOS/wasm/desktop UI, which
 # Robolectric and Roborazzi cannot; see the 2026-07-24 absorption note (gap #5).
 compose-ui-test = { module = "org.jetbrains.compose.ui:ui-test", version.ref = "compose-multiplatform" }
+materialkolor = { module = "com.materialkolor:material-kolor", version.ref = "materialkolor" }
 roborazzi-compose-desktop = { module = "io.github.takahirom.roborazzi:roborazzi-compose-desktop", version.ref = "roborazzi" }
 roborazzi-desktop-preview-scanner = { module = "io.github.takahirom.roborazzi:roborazzi-compose-desktop-preview-scanner-support", version.ref = "roborazzi" }
 # Finds the @Preview functions the generated tests render. Despite the `android` artifact name this

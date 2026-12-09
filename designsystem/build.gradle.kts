@@ -60,6 +60,8 @@ kotlin {
             implementation(libs.material.icons.core)
             // StepTimeline/PayloadCard row lists.
             implementation(libs.kotlinx.collections.immutable)
+            // Hct for the palette layer's derived role colours (theme/ColorMath.kt).
+            implementation(libs.materialkolor)
             // AdaptiveNavigationShell. Publishes android/ios/jvm/wasmJs, so it sits in commonMain
             // rather than behind an expect/actual.
             implementation(libs.compose.adaptive.navigation.suite)

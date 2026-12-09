@@ -109,6 +109,17 @@ private fun ScrollingPreviewShell(content: @Composable () -> Unit) {
     }
 }
 
+// ── Status tones ──────────────────────────────────────────────────────────────
+
+@Preview
+@Composable
+private fun StatusPillPreview() =
+    ScrollingPreviewShell {
+        StatusTone.entries.forEach { tone ->
+            StatusPill(label = tone.name, tone = tone, modifier = Modifier.padding(bottom = DesignTokens.Spacing.s))
+        }
+    }
+
 // ── Primitives ────────────────────────────────────────────────────────────────
 
 @Preview
