@@ -34,6 +34,7 @@ permissions:
 
 jobs:
   publish:
+    # runner-pin: the published Kotlin/Native klibs must come from a known Xcode, not whatever 'latest' becomes
     runs-on: macos-15
     steps:
       - uses: actions/checkout@v4
