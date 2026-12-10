@@ -205,10 +205,16 @@ _52 modules, 70 internal dependencies._
 
 There are 105 `*Test.kt` files across the modules. detekt runs with no baseline files: on 2026-09-22 all 116 baselined findings were fixed in code instead (see the decisions log).
 
-API docs: [darkpandawarrior.github.io/kmp-toolkit](https://darkpandawarrior.github.io/kmp-toolkit/). Background on the wider family of repos: [cv-siddharth.vercel.app/project/kmp-family](https://cv-siddharth.vercel.app/project/kmp-family).
+API docs: [darkpandawarrior.github.io/kmp-toolkit](https://darkpandawarrior.github.io/kmp-toolkit/). Background on the wider family of repos: [siddharth-pandalai.vercel.app/project/kmp-family](https://siddharth-pandalai.vercel.app/project/kmp-family).
+
+## Samples
+
+`samples/field-ops` is a standalone Gradle build (own settings and wrapper) that puts `offline-outbox` and `offline-sync` behind real screens: save offline, watch the queue drain, then cause a conflict and a duplicate replay on purpose. Its README lists the screenshot set. Run it from that folder with `./gradlew :app:installDebug`. The `sample-field-ops` workflow builds it on its own, so it never slows the toolkit gate.
+
+Release history is in [`CHANGELOG.md`](CHANGELOG.md).
 
 ## Versions
 
-Pinned in `gradle/libs.versions.toml` at the time of writing: Kotlin 2.5.0, AGP 9.6.0-alpha08, Compose Multiplatform 1.13.0, Ktor 3.6.2, Koin 4.3.0-Beta1, kotlinx-coroutines 1.11.0, Room 2.8.5. The toolkit itself is version 2.0.0 (`VERSION`).
+Pinned in `gradle/libs.versions.toml` at the time of writing: Kotlin 2.5.0, AGP 9.6.0-alpha08, Compose Multiplatform 1.13.0, Ktor 3.6.2, Koin 4.3.0-Beta1, kotlinx-coroutines 1.11.0, Room 3.0.3. Every Android module compiles against Android 37.2 (`compileSdk` 37, minor API level 2). The toolkit itself is version 2.0.0 (`VERSION`).
 
 Apache License 2.0. See `LICENSE`.
