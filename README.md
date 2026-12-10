@@ -93,7 +93,7 @@ Every module builds as a Kotlin Multiplatform library unless noted. Open the mod
 
 | Module | What it is |
 |---|---|
-| `designsystem` | brand-agnostic Compose primitives, spacing and motion tokens, theme controller, `MarkdownText`. No palette, see [DESIGN.md](DESIGN.md) |
+| `designsystem` | brand-agnostic Compose primitives, spacing and motion tokens, theme controller, `MarkdownText`, `StatusPill` and `StatusBanner` on the five status tones. No palette, see [DESIGN.md](DESIGN.md) |
 | `designsystem-wallet-gms` | opt-in Google Pay button, kept out of `designsystem` |
 | `charts` | `TimeSeriesChart`, a Vico wrapper over the design tokens |
 | `feedback` | synthesised sound and haptics |
