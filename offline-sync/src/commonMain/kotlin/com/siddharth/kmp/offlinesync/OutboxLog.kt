@@ -8,9 +8,9 @@ import kotlinx.coroutines.flow.map
 /**
  * The outbox half of a [SyncStore], on top of `:offline-outbox`'s [OpOutboxDao]. An app's own `SyncStore`
  * delegates to it for every outbox method and adds the entity-table writes beside each call, inside ONE
- * Room transaction of the app's database (the DAO and [OpOutboxEntity] are plain Room types, so they can be
- * listed in the app's `@Database`). The log never opens a transaction itself: it cannot know which other
- * tables the caller's transaction must cover.
+ * Room transaction of the app's database (list [OpOutboxEntity] and an app-owned `@Dao` subinterface of
+ * [OpOutboxDao] in the app's `@Database`; [OpOutboxDao] says why not the interface itself). The log never
+ * opens a transaction itself: it cannot know which other tables the caller's transaction must cover.
  */
 class OutboxLog(
     private val dao: OpOutboxDao,

@@ -18,9 +18,9 @@ import androidx.sqlite.SQLiteConnection
 )
 @ConstructedBy(OutboxDatabaseConstructor::class)
 abstract class OutboxDatabase : RoomDatabase() {
-    abstract fun submitDraftDao(): SubmitDraftDao
+    abstract fun submitDraftDao(): StandaloneSubmitDraftDao
 
-    abstract fun opOutboxDao(): OpOutboxDao
+    abstract fun opOutboxDao(): StandaloneOpOutboxDao
 }
 
 // v2 adds the op_outbox table (the operation-log outbox shape). Additive — leaves submit_drafts
