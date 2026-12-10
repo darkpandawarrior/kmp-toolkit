@@ -51,7 +51,7 @@ kotlin {
         commonTest.dependencies {
             implementation(kotlin("test"))
             // MapSettings — the in-memory fake, same one Doori's own auth tests already use.
-            implementation(libs.multiplatform.settings.test)
+            implementation(project(":settings-testing"))
         }
     }
 }
