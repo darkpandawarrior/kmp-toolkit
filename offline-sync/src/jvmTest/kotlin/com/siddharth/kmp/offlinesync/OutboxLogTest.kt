@@ -39,13 +39,18 @@ interface DocDao {
     suspend fun get(id: String): DocRow?
 }
 
+// The app's own DAO over :offline-outbox's queries. Listing OpOutboxDao itself in an @Database would make Room
+// generate a second OpOutboxDao_Impl next to the library's; extending it generates HostOutboxDao_Impl here.
+@Dao
+interface HostOutboxDao : OpOutboxDao
+
 // An app-style database: its own entity table AND :offline-outbox's entity and DAO in one @Database, which
 // is what makes "entity write plus outbox row in one transaction" possible.
 @Database(entities = [DocRow::class, OpOutboxEntity::class], version = 1, exportSchema = false)
 abstract class HostDb : RoomDatabase() {
     abstract fun docs(): DocDao
 
-    abstract fun outbox(): OpOutboxDao
+    abstract fun outbox(): HostOutboxDao
 }
 
 class OutboxLogTest {

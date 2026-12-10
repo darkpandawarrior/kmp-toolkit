@@ -5,7 +5,12 @@ import androidx.room3.Query
 import androidx.room3.Upsert
 import kotlinx.coroutines.flow.Flow
 
-@Dao
+/**
+ * The queries on the `submit_drafts` table. Not annotated `@Dao`, for the reason given on [OpOutboxDao]: an app
+ * that lists its own `@Dao interface AppDraftDao : SubmitDraftDao` gets `AppDraftDao_Impl` in its own package
+ * rather than a second `SubmitDraftDao_Impl` colliding with this library's. [StandaloneSubmitDraftDao] is the
+ * one [OutboxDatabase] owns.
+ */
 interface SubmitDraftDao {
     @Query("SELECT * FROM submit_drafts WHERE formKey = :formKey ORDER BY createdAt DESC")
     fun observeByFormKey(formKey: String): Flow<List<SubmitDraftEntity>>
@@ -37,3 +42,7 @@ interface SubmitDraftDao {
     @Query("DELETE FROM submit_drafts WHERE formKey = :formKey")
     suspend fun deleteByFormKey(formKey: String)
 }
+
+/** The [SubmitDraftDao] that [OutboxDatabase] owns. */
+@Dao
+interface StandaloneSubmitDraftDao : SubmitDraftDao
