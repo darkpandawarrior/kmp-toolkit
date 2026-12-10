@@ -5,7 +5,7 @@
 One repo of small Kotlin Multiplatform libraries, each pulled out of an app of mine once a second app needed the same code. There is no framework here. `result` is a typed `Result<D, E>`, `mvi-core` is a ViewModel base, `payments-api` is a gateway contract with twenty adapters behind it.
 
 <!-- module-counts:begin -->
-> **At a glance:** **50 modules**, comprising **30 core/leaf modules**
+> **At a glance:** **52 modules**, comprising **32 core/leaf modules**
 > and **20 payment-gateway provider modules**. Generated from `settings.gradle.kts`.
 <!-- module-counts:end -->
 
@@ -94,6 +94,8 @@ Every module builds as a Kotlin Multiplatform library unless noted. Open the mod
 | Module | What it is |
 |---|---|
 | `designsystem` | brand-agnostic Compose primitives, spacing and motion tokens, theme controller, `MarkdownText`, `StatusPill` and `StatusBanner` on the five status tones. No palette, see [DESIGN.md](DESIGN.md) |
+| `designsystem-ai` | `AiSettingsSection` and `AiSettingsState`: on-device model and cloud provider key settings. Split out of `designsystem`, see [the split notes](docs/designsystem-split.md) |
+| `designsystem-payments` | `WalletPayButton` (Apple Pay and Google Pay buttons), android and ios only. Split out of `designsystem` |
 | `designsystem-wallet-gms` | opt-in Google Pay button, kept out of `designsystem` |
 | `charts` | `TimeSeriesChart`, a Vico wrapper over the design tokens |
 | `feedback` | synthesised sound and haptics |
@@ -129,16 +131,17 @@ graph LR
   auth["auth"] --> settings["settings"]
   auth["auth"] --> common["common"]
   auth["auth"] --> settings_testing["settings-testing"]
-  designsystem["designsystem"] --> result["result"]
-  designsystem["designsystem"] --> ai["ai"]
-  designsystem["designsystem"] --> llm_chat["llm-chat"]
-  designsystem["designsystem"] --> payments_api["payments-api"]
+  designsystem_ai["designsystem-ai"] --> designsystem["designsystem"]
+  designsystem_ai["designsystem-ai"] --> ai["ai"]
+  designsystem_ai["designsystem-ai"] --> llm_chat["llm-chat"]
+  designsystem_ai["designsystem-ai"] --> result["result"]
+  designsystem_payments["designsystem-payments"] --> payments_api["payments-api"]
   ai["ai"] --> result["result"]
   ai["ai"] --> common["common"]
   ai["ai"] --> llm_chat["llm-chat"]
   ai_mlkit["ai-mlkit"] --> ai["ai"]
   ai_mlkit["ai-mlkit"] --> result["result"]
-  designsystem_wallet_gms["designsystem-wallet-gms"] --> designsystem["designsystem"]
+  designsystem_wallet_gms["designsystem-wallet-gms"] --> designsystem_payments["designsystem-payments"]
   ai_testing["ai-testing"] --> ai["ai"]
   ai_testing["ai-testing"] --> result["result"]
   llm_chat["llm-chat"] --> network["network"]
@@ -193,7 +196,7 @@ graph LR
   provider_xendit["provider:xendit"] --> network["network"]
 ```
 
-_50 modules, 69 internal dependencies._
+_52 modules, 70 internal dependencies._
 <!-- module-graph:end -->
 
 ## CI and quality
