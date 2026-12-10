@@ -60,6 +60,20 @@ interface OpOutbox {
     /** Requeue a dead-lettered op (reset attempts + status to PENDING) for a manual retry. */
     suspend fun requeue(id: String)
 
+    /**
+     * Delete one op by [id], PENDING or dead-lettered, so [replay] never sends it. A [replay] already running
+     * skips it too; only an op already in flight is still delivered. Use it to give up on a dead letter or to
+     * cancel a queued op. An unknown [id] is a no-op, so a double-tap on a "discard" button is safe.
+     */
+    suspend fun discard(id: String)
+
+    /**
+     * Delete every op, PENDING and dead-lettered alike, for sign-out or a "reset local data" action. The
+     * queue stays usable: [enqueue] works straight away. This cannot be undone. A [replay] running at that
+     * moment skips the ops it has not sent yet; the one already in flight is still delivered.
+     */
+    suspend fun clear()
+
     companion object {
         const val DEFAULT_MAX_ATTEMPTS = 10
     }
