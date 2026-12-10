@@ -2,7 +2,9 @@ name: CI
 
 on:
   push:
+    branches: [main]
   pull_request:
+    paths-ignore: ['**.md', 'docs/**', 'LICENSE']
 
 permissions:
   contents: read
@@ -12,6 +14,9 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  ci-guards:
+    uses: darkpandawarrior/kmp-build-logic/.github/workflows/ci-guards.yml@main
+
   # Fast leg: android / jvm / wasm. Stays on ubuntu-latest — Apple targets cannot build on a Linux
   # host at all, so putting this leg on a Mac would only make it slower and more expensive.
   build-test:
