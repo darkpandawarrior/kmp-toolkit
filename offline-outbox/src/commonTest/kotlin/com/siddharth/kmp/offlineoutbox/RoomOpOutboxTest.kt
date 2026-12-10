@@ -30,6 +30,10 @@ private class FakeOpOutboxDao : OpOutboxDao {
         rows.value = rows.value.filterNot { it.id == id }
     }
 
+    override suspend fun deleteAll() {
+        rows.value = emptyList()
+    }
+
     override suspend fun recordFailure(
         id: String,
         error: String?,
@@ -189,6 +193,125 @@ class RoomOpOutboxTest {
 
             assertEquals(listOf("A"), outbox.pending().first().map { it.payload })
             assertTrue(outbox.deadLetters().isEmpty())
+        }
+
+    @Test
+    fun discard_removes_a_pending_op_and_leaves_the_rest() =
+        runTest {
+            val outbox = RoomOpOutbox(FakeOpOutboxDao())
+            outbox.enqueue("op", "A")
+            val b = outbox.enqueue("op", "B")
+            outbox.enqueue("op", "C")
+
+            outbox.discard(b)
+
+            assertEquals(listOf("A", "C"), outbox.pending().first().map { it.payload })
+        }
+
+    @Test
+    fun a_discarded_op_never_drains() =
+        runTest {
+            val outbox = RoomOpOutbox(FakeOpOutboxDao())
+            outbox.enqueue("op", "A")
+            val b = outbox.enqueue("op", "B")
+            outbox.enqueue("op", "C")
+            outbox.discard(b)
+
+            val sent = mutableListOf<String>()
+            outbox.replay { sent += it.payload }
+
+            assertEquals(listOf("A", "C"), sent)
+        }
+
+    @Test
+    fun discard_removes_a_dead_letter() =
+        runTest {
+            val outbox = RoomOpOutbox(FakeOpOutboxDao())
+            val id = outbox.enqueue("op", "A")
+            outbox.replay(isPermanent = { true }) { throw Permanent() }
+            assertEquals(1, outbox.deadLetters().size)
+
+            outbox.discard(id)
+
+            assertTrue(outbox.deadLetters().isEmpty())
+            assertTrue(outbox.pending().first().isEmpty())
+        }
+
+    @Test
+    fun discard_of_an_unknown_id_changes_nothing() =
+        runTest {
+            val outbox = RoomOpOutbox(FakeOpOutboxDao())
+            outbox.enqueue("op", "A")
+
+            outbox.discard("no-such-id")
+
+            assertEquals(listOf("A"), outbox.pending().first().map { it.payload })
+        }
+
+    @Test
+    fun clear_empties_pending_and_dead_letters() =
+        runTest {
+            val outbox = RoomOpOutbox(FakeOpOutboxDao())
+            outbox.enqueue("op", "dies")
+            outbox.replay(isPermanent = { true }) { throw Permanent() }
+            outbox.enqueue("op", "B")
+            outbox.enqueue("op", "C")
+            assertEquals(1, outbox.deadLetters().size)
+
+            outbox.clear()
+
+            assertTrue(outbox.pending().first().isEmpty())
+            assertTrue(outbox.deadLetters().isEmpty())
+        }
+
+    @Test
+    fun a_cleared_outbox_drains_nothing_and_still_accepts_new_ops() =
+        runTest {
+            val outbox = RoomOpOutbox(FakeOpOutboxDao())
+            outbox.enqueue("op", "A")
+            outbox.clear()
+
+            val sent = mutableListOf<String>()
+            outbox.replay { sent += it.payload }
+            assertTrue(sent.isEmpty())
+
+            outbox.enqueue("op", "fresh")
+            outbox.replay { sent += it.payload }
+            assertEquals(listOf("fresh"), sent)
+        }
+
+    @Test
+    fun a_discard_during_replay_stops_the_ops_not_yet_sent() =
+        runTest {
+            val outbox = RoomOpOutbox(FakeOpOutboxDao())
+            outbox.enqueue("op", "A")
+            val b = outbox.enqueue("op", "B")
+            outbox.enqueue("op", "C")
+
+            val sent = mutableListOf<String>()
+            outbox.replay { entry ->
+                sent += entry.payload
+                if (entry.payload == "A") outbox.discard(b)
+            }
+
+            assertEquals(listOf("A", "C"), sent)
+        }
+
+    @Test
+    fun a_clear_during_replay_stops_the_ops_not_yet_sent() =
+        runTest {
+            val outbox = RoomOpOutbox(FakeOpOutboxDao())
+            outbox.enqueue("op", "A")
+            outbox.enqueue("op", "B")
+
+            val sent = mutableListOf<String>()
+            outbox.replay { entry ->
+                sent += entry.payload
+                outbox.clear()
+            }
+
+            assertEquals(listOf("A"), sent)
+            assertTrue(outbox.pending().first().isEmpty())
         }
 
     @Test

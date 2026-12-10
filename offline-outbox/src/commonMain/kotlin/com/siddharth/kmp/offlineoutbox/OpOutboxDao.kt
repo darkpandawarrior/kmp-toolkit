@@ -5,7 +5,7 @@ import androidx.room3.Insert
 import androidx.room3.Query
 import kotlinx.coroutines.flow.Flow
 
-// 16 functions: the original eight plus the entity-aware queries a sync engine needs. Splitting a DAO
+// 17 functions: the original nine plus the entity-aware queries a sync engine needs. Splitting a DAO
 // would split one table across two interfaces for no gain.
 @Suppress("TooManyFunctions")
 @Dao
@@ -26,6 +26,10 @@ interface OpOutboxDao {
 
     @Query("DELETE FROM op_outbox WHERE id = :id")
     suspend fun delete(id: String)
+
+    /** Remove every row, live and dead. */
+    @Query("DELETE FROM op_outbox")
+    suspend fun deleteAll()
 
     @Query("UPDATE op_outbox SET attempts = attempts + 1, lastError = :error WHERE id = :id")
     suspend fun recordFailure(
