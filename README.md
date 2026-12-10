@@ -5,7 +5,7 @@
 One repo of small Kotlin Multiplatform libraries, each pulled out of an app of mine once a second app needed the same code. There is no framework here. `result` is a typed `Result<D, E>`, `mvi-core` is a ViewModel base, `payments-api` is a gateway contract with twenty adapters behind it.
 
 <!-- module-counts:begin -->
-> **At a glance:** **48 modules**, comprising **28 core/leaf modules**
+> **At a glance:** **50 modules**, comprising **30 core/leaf modules**
 > and **20 payment-gateway provider modules**. Generated from `settings.gradle.kts`.
 <!-- module-counts:end -->
 
@@ -67,10 +67,12 @@ Every module builds as a Kotlin Multiplatform library unless noted. Open the mod
 | `common` | `AppLog` (a Napier facade), `DispatcherProvider`, `UiText`, formatters |
 | `mvi-core` | `BaseViewModel`, `StateViewModel`, `EffectEmitter` |
 | `network` | Ktor client factory, retry, 401 handling, connectivity |
+| `network-testing` | `FakeConnectivityChecker`: online state a test sets by hand, with push or single-shot observation |
 | `store` | `ScreenState`, `DecisionEngine` and `FetchPolicy` for offline-first screens, no HTTP dependency |
 | `netlog` | In-memory Ktor request logger with credential redaction and `toCurl()` |
 | `auth` | `TokenStore`: an in-memory token and a persisted one over any `Settings` |
 | `settings` | Encrypted key/value settings behind multiplatform-settings' `Settings` |
+| `settings-testing` | `InMemorySettings`, an observable in-memory `Settings` for tests, with no Keystore or Keychain |
 | `offline-outbox` | Room-backed submit outbox and FIFO operation log with retry on reconnect, `discard` and `clear`. Targets watchOS as well. [Consumer notes](docs/offline-outbox.md) |
 | `offline-outbox-testing` | In-memory `OpOutboxDao` and `SubmitDraftDao`, held to the real Room DAOs by a contract suite |
 | `offline-sync` | Sync engine over the outbox: batches, backoff with jitter, a conflict policy as data, a change-feed pull, dead-lettering. Ported from the outbox-demo core |
@@ -120,10 +122,13 @@ The edges below are generated from the build files, so do not edit between the m
 
 ```mermaid
 graph LR
+  network_testing["network-testing"] --> network["network"]
   security["security"] --> common["common"]
   secure_store["secure-store"] --> settings["settings"]
+  secure_store["secure-store"] --> settings_testing["settings-testing"]
   auth["auth"] --> settings["settings"]
   auth["auth"] --> common["common"]
+  auth["auth"] --> settings_testing["settings-testing"]
   designsystem["designsystem"] --> result["result"]
   designsystem["designsystem"] --> ai["ai"]
   designsystem["designsystem"] --> llm_chat["llm-chat"]
@@ -188,7 +193,7 @@ graph LR
   provider_xendit["provider:xendit"] --> network["network"]
 ```
 
-_48 modules, 66 internal dependencies._
+_50 modules, 69 internal dependencies._
 <!-- module-graph:end -->
 
 ## CI and quality
