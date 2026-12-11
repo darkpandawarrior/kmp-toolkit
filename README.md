@@ -218,3 +218,5 @@ Release history is in [`CHANGELOG.md`](CHANGELOG.md).
 Pinned in `gradle/libs.versions.toml` at the time of writing: Kotlin 2.5.0, AGP 9.6.0-alpha08, Compose Multiplatform 1.13.0, Ktor 3.6.2, Koin 4.3.0-Beta1, kotlinx-coroutines 1.11.0, Room 3.0.3. Every Android module compiles against Android 37.2 (`compileSdk` 37, minor API level 2). The toolkit itself is version 2.0.0 (`VERSION`).
 
 Apache License 2.0. See `LICENSE`.
+
+<!-- required-checks proof 2026-12-11: docs-only change -->
