@@ -1,7 +1,7 @@
 # Single source of truth for the whole kmp-toolkit monorepo — one catalog for every module,
 # so versions can never drift between siblings (the reason for consolidating the old per-repo leaves).
 [versions]
-agp = "9.6.0-alpha08"
+agp = "9.6.0-alpha09"
 detekt = "2.0.0-alpha.7"
 kotlin = "2.5.0"
 ktlint = "15.0.0"
