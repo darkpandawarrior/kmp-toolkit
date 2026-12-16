@@ -120,6 +120,44 @@ private fun StatusPillPreview() =
         }
     }
 
+// One banner per tone, covering each optional piece once: message only, dismiss, action plus badge, action plus
+// dismiss, and the busy tile. `reducedMotion = true` on the busy one on purpose: the pulse never settles, so a
+// golden of it would differ on every recording (the same reason there is no LoadingState preview).
+@Preview
+@Composable
+private fun StatusBannerPreview() =
+    ScrollingPreviewShell {
+        val gap = Modifier.padding(bottom = DesignTokens.Spacing.s)
+        StatusBanner(message = "Prices refresh when you are back online.", tone = StatusTone.Info, modifier = gap)
+        StatusBanner(message = "Order saved to the server.", tone = StatusTone.Success, modifier = gap, onDismiss = {})
+        StatusBanner(
+            message = "3 changes will send when the connection is back.",
+            tone = StatusTone.Warning,
+            modifier = gap,
+            title = "Slow connection",
+            badge = "Retry in 5 s",
+            actionLabel = "Retry now",
+            onAction = {},
+        )
+        StatusBanner(
+            message = "The server refused this change. It is saved on this phone.",
+            tone = StatusTone.Danger,
+            modifier = gap,
+            actionLabel = "View details",
+            onAction = {},
+            onDismiss = {},
+        )
+        StatusBanner(
+            message = "Sending 2 changes.",
+            tone = StatusTone.Neutral,
+            modifier = gap,
+            title = "Syncing",
+            badge = "2 waiting",
+            busy = true,
+            reducedMotion = true,
+        )
+    }
+
 // ── Primitives ────────────────────────────────────────────────────────────────
 
 @Preview

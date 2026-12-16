@@ -5,10 +5,27 @@ import androidx.room3.Insert
 import androidx.room3.Query
 import kotlinx.coroutines.flow.Flow
 
-// 16 functions: the original eight plus the entity-aware queries a sync engine needs. Splitting a DAO
-// would split one table across two interfaces for no gain.
+/**
+ * The queries on the `op_outbox` table. Deliberately NOT annotated `@Dao`: Room generates one `<Name>_Impl` per
+ * `@Dao` interface per database that lists it, in the interface's own package, so an app that listed this
+ * interface in its own `@Database` produced a second `OpOutboxDao_Impl` beside the one in this library's jar,
+ * and the Android dex merge failed with "defined multiple times". An app declares its own subinterface
+ * instead, and Room generates the implementation under the app's name:
+ *
+ * ```
+ * @Dao interface AppOutboxDao : OpOutboxDao
+ *
+ * @Database(entities = [OpOutboxEntity::class /* , your own */], version = 1)
+ * abstract class AppDb : RoomDatabase() { abstract fun outbox(): AppOutboxDao }
+ * ```
+ *
+ * Room reads the inherited `@Query` and `@Insert` methods from here. [StandaloneOpOutboxDao] is this
+ * library's own such subinterface, for [OutboxDatabase].
+ *
+ * 17 functions on purpose: the original nine plus the entity-aware queries a sync engine needs. Splitting a DAO
+ * would split one table across two interfaces for no gain.
+ */
 @Suppress("TooManyFunctions")
-@Dao
 interface OpOutboxDao {
     @Insert
     suspend fun insert(entity: OpOutboxEntity)
@@ -26,6 +43,10 @@ interface OpOutboxDao {
 
     @Query("DELETE FROM op_outbox WHERE id = :id")
     suspend fun delete(id: String)
+
+    /** Remove every row, live and dead. */
+    @Query("DELETE FROM op_outbox")
+    suspend fun deleteAll()
 
     @Query("UPDATE op_outbox SET attempts = attempts + 1, lastError = :error WHERE id = :id")
     suspend fun recordFailure(
@@ -89,3 +110,7 @@ interface OpOutboxDao {
         error: String?,
     )
 }
+
+/** The [OpOutboxDao] that [OutboxDatabase] owns. An app with its own database extends [OpOutboxDao] itself. */
+@Dao
+interface StandaloneOpOutboxDao : OpOutboxDao

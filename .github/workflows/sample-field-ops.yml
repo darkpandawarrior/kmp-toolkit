@@ -1,0 +1,45 @@
+name: Sample field-ops
+
+# The field-ops sample is a standalone Gradle build under samples/field-ops (own settings, own wrapper), so it
+# never slows the toolkit gate. This job runs only when the sample changes.
+#
+# The Roborazzi baselines are recorded on macOS and are the parity reference for the outbox-demo move. Skia
+# anti-aliasing differs between macOS and Linux, so CI does not compare pixels: run the gate locally with
+#   ./gradlew :app:verifyRoborazziDebug
+# CI runs the unit tests and the debug assemble, which prove the code and the wiring.
+
+on:
+  push:
+    paths:
+      - 'samples/field-ops/**'
+      - '.github/workflows/sample-field-ops.yml'
+  pull_request:
+    paths:
+      - 'samples/field-ops/**'
+      - '.github/workflows/sample-field-ops.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: sample-field-ops-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-test:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: samples/field-ops
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v6
+        with:
+          distribution: corretto
+          java-version: '25'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          cache-read-only: ${{ github.event_name == 'pull_request' }}
+      - name: Unit tests and debug assemble
+        # -x on the screenshot task is not needed: without a record or verify flag Roborazzi captures nothing.
+        run: ./gradlew :core:jvmTest :remote:test :app:testDebugUnitTest :app:assembleDebug --stacktrace

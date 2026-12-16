@@ -53,30 +53,47 @@ class RoomOpOutbox(
         send: suspend (OpEntry) -> Unit,
     ) {
         for (row in dao.pending()) {
-            val result = runCatching { send(row.toEntry()) }
-            if (result.isSuccess) {
-                dao.delete(row.id)
-                RoomChangeBus.notify(TABLE)
-                continue
-            }
-            val error = result.exceptionOrNull()
-            if ((error != null && isPermanent(error)) || row.attempts + 1 >= maxAttempts) {
-                // Server rejected it (retrying changes nothing) or it exhausted transient retries —
-                // dead-letter and keep draining the rest of the queue instead of stalling behind it.
-                dao.markDead(row.id, error?.message)
-                RoomChangeBus.notify(TABLE)
-                continue
-            }
-            // Transient (offline / server down) — record the attempt and stop to preserve FIFO order;
-            // the next trigger resumes from this same op.
-            dao.recordFailure(row.id, error?.message)
-            RoomChangeBus.notify(TABLE)
-            return
+            // replay works from a snapshot, so a discard() or clear() that lands while an earlier op is in
+            // flight must still stop this one; the snapshot alone would send it after the user gave up on it.
+            if (dao.seqOf(row.id) != null && !deliver(row, maxAttempts, isPermanent, send)) return
         }
+    }
+
+    /** Send one op and record the outcome. Returns false when replay must stop to preserve FIFO order. */
+    private suspend fun deliver(
+        row: OpOutboxEntity,
+        maxAttempts: Int,
+        isPermanent: (Throwable) -> Boolean,
+        send: suspend (OpEntry) -> Unit,
+    ): Boolean {
+        val result = runCatching { send(row.toEntry()) }
+        val error = result.exceptionOrNull()
+        // Server rejected it (retrying changes nothing) or it exhausted transient retries: dead-letter it
+        // and keep draining the rest of the queue instead of stalling behind it.
+        val dead = error != null && (isPermanent(error) || row.attempts + 1 >= maxAttempts)
+        when {
+            error == null -> dao.delete(row.id)
+            dead -> dao.markDead(row.id, error.message)
+            // Transient (offline / server down): record the attempt and stop to preserve FIFO order;
+            // the next trigger resumes from this same op.
+            else -> dao.recordFailure(row.id, error.message)
+        }
+        RoomChangeBus.notify(TABLE)
+        return error == null || dead
     }
 
     override suspend fun requeue(id: String) {
         dao.requeue(id)
+        RoomChangeBus.notify(TABLE)
+    }
+
+    override suspend fun discard(id: String) {
+        dao.delete(id)
+        RoomChangeBus.notify(TABLE)
+    }
+
+    override suspend fun clear() {
+        dao.deleteAll()
         RoomChangeBus.notify(TABLE)
     }
 

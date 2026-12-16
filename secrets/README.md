@@ -8,7 +8,7 @@
 ![Type](https://img.shields.io/badge/type-config%20vault-64748B)
 ![License](https://img.shields.io/badge/license-Apache--2.0-64748B)
 
-[**Portfolio**](https://cv-siddharth.vercel.app/) · reference vault for [`kmp-project-template`](../kmp-project-template) · part of the **kmp-toolkit** family
+[**Portfolio**](https://siddharth-pandalai.vercel.app/) · reference vault for [`kmp-project-template`](../kmp-project-template) · part of the **kmp-toolkit** family
 
 </div>
 

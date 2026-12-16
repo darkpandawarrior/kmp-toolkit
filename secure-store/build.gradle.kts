@@ -31,7 +31,7 @@ kotlin {
         commonTest.dependencies {
             implementation(kotlin("test"))
             // MapSettings — exercises the probe without a device Keystore or Keychain.
-            implementation(libs.multiplatform.settings.test)
+            implementation(project(":settings-testing"))
         }
     }
 }

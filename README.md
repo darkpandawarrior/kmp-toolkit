@@ -5,7 +5,7 @@
 One repo of small Kotlin Multiplatform libraries, each pulled out of an app of mine once a second app needed the same code. There is no framework here. `result` is a typed `Result<D, E>`, `mvi-core` is a ViewModel base, `payments-api` is a gateway contract with twenty adapters behind it.
 
 <!-- module-counts:begin -->
-> **At a glance:** **47 modules**, comprising **27 core/leaf modules**
+> **At a glance:** **52 modules**, comprising **32 core/leaf modules**
 > and **20 payment-gateway provider modules**. Generated from `settings.gradle.kts`.
 <!-- module-counts:end -->
 
@@ -67,11 +67,14 @@ Every module builds as a Kotlin Multiplatform library unless noted. Open the mod
 | `common` | `AppLog` (a Napier facade), `DispatcherProvider`, `UiText`, formatters |
 | `mvi-core` | `BaseViewModel`, `StateViewModel`, `EffectEmitter` |
 | `network` | Ktor client factory, retry, 401 handling, connectivity |
+| `network-testing` | `FakeConnectivityChecker`: online state a test sets by hand, with push or single-shot observation |
 | `store` | `ScreenState`, `DecisionEngine` and `FetchPolicy` for offline-first screens, no HTTP dependency |
 | `netlog` | In-memory Ktor request logger with credential redaction and `toCurl()` |
 | `auth` | `TokenStore`: an in-memory token and a persisted one over any `Settings` |
 | `settings` | Encrypted key/value settings behind multiplatform-settings' `Settings` |
-| `offline-outbox` | Room-backed submit outbox and FIFO operation log with retry on reconnect. Targets watchOS as well |
+| `settings-testing` | `InMemorySettings`, an observable in-memory `Settings` for tests, with no Keystore or Keychain |
+| `offline-outbox` | Room-backed submit outbox and FIFO operation log with retry on reconnect, `discard` and `clear`. Targets watchOS as well. [Consumer notes](docs/offline-outbox.md) |
+| `offline-outbox-testing` | In-memory `OpOutboxDao` and `SubmitDraftDao`, held to the real Room DAOs by a contract suite |
 | `offline-sync` | Sync engine over the outbox: batches, backoff with jitter, a conflict policy as data, a change-feed pull, dead-lettering. Ported from the outbox-demo core |
 
 **Security and device**
@@ -90,7 +93,9 @@ Every module builds as a Kotlin Multiplatform library unless noted. Open the mod
 
 | Module | What it is |
 |---|---|
-| `designsystem` | brand-agnostic Compose primitives, spacing and motion tokens, theme controller, `MarkdownText`. No palette, see [DESIGN.md](DESIGN.md) |
+| `designsystem` | brand-agnostic Compose primitives, spacing and motion tokens, theme controller, `MarkdownText`, `StatusPill` and `StatusBanner` on the five status tones. No palette, see [DESIGN.md](DESIGN.md) |
+| `designsystem-ai` | `AiSettingsSection` and `AiSettingsState`: on-device model and cloud provider key settings. Split out of `designsystem`, see [the split notes](docs/designsystem-split.md) |
+| `designsystem-payments` | `WalletPayButton` (Apple Pay and Google Pay buttons), android and ios only. Split out of `designsystem` |
 | `designsystem-wallet-gms` | opt-in Google Pay button, kept out of `designsystem` |
 | `charts` | `TimeSeriesChart`, a Vico wrapper over the design tokens |
 | `feedback` | synthesised sound and haptics |
@@ -119,20 +124,24 @@ The edges below are generated from the build files, so do not edit between the m
 
 ```mermaid
 graph LR
+  network_testing["network-testing"] --> network["network"]
   security["security"] --> common["common"]
   secure_store["secure-store"] --> settings["settings"]
+  secure_store["secure-store"] --> settings_testing["settings-testing"]
   auth["auth"] --> settings["settings"]
   auth["auth"] --> common["common"]
-  designsystem["designsystem"] --> result["result"]
-  designsystem["designsystem"] --> ai["ai"]
-  designsystem["designsystem"] --> llm_chat["llm-chat"]
-  designsystem["designsystem"] --> payments_api["payments-api"]
+  auth["auth"] --> settings_testing["settings-testing"]
+  designsystem_ai["designsystem-ai"] --> designsystem["designsystem"]
+  designsystem_ai["designsystem-ai"] --> ai["ai"]
+  designsystem_ai["designsystem-ai"] --> llm_chat["llm-chat"]
+  designsystem_ai["designsystem-ai"] --> result["result"]
+  designsystem_payments["designsystem-payments"] --> payments_api["payments-api"]
   ai["ai"] --> result["result"]
   ai["ai"] --> common["common"]
   ai["ai"] --> llm_chat["llm-chat"]
   ai_mlkit["ai-mlkit"] --> ai["ai"]
   ai_mlkit["ai-mlkit"] --> result["result"]
-  designsystem_wallet_gms["designsystem-wallet-gms"] --> designsystem["designsystem"]
+  designsystem_wallet_gms["designsystem-wallet-gms"] --> designsystem_payments["designsystem-payments"]
   ai_testing["ai-testing"] --> ai["ai"]
   ai_testing["ai-testing"] --> result["result"]
   llm_chat["llm-chat"] --> network["network"]
@@ -142,6 +151,7 @@ graph LR
   llm_chat["llm-chat"] --> settings["settings"]
   app_shell_location_gms["app-shell-location-gms"] --> app_shell["app-shell"]
   payments_api["payments-api"] --> common["common"]
+  offline_outbox_testing["offline-outbox-testing"] --> offline_outbox["offline-outbox"]
   offline_sync["offline-sync"] --> offline_outbox["offline-outbox"]
   charts["charts"] --> designsystem["designsystem"]
   provider_stripe["provider:stripe"] --> payments_api["payments-api"]
@@ -186,7 +196,7 @@ graph LR
   provider_xendit["provider:xendit"] --> network["network"]
 ```
 
-_47 modules, 65 internal dependencies._
+_52 modules, 70 internal dependencies._
 <!-- module-graph:end -->
 
 ## CI and quality
@@ -195,10 +205,18 @@ _47 modules, 65 internal dependencies._
 
 There are 105 `*Test.kt` files across the modules. detekt runs with no baseline files: on 2026-09-22 all 116 baselined findings were fixed in code instead (see the decisions log).
 
-API docs: [darkpandawarrior.github.io/kmp-toolkit](https://darkpandawarrior.github.io/kmp-toolkit/). Background on the wider family of repos: [cv-siddharth.vercel.app/project/kmp-family](https://cv-siddharth.vercel.app/project/kmp-family).
+API docs: [darkpandawarrior.github.io/kmp-toolkit](https://darkpandawarrior.github.io/kmp-toolkit/). Background on the wider family of repos: [siddharth-pandalai.vercel.app/project/kmp-family](https://siddharth-pandalai.vercel.app/project/kmp-family).
+
+## Samples
+
+`samples/field-ops` is a standalone Gradle build (own settings and wrapper) that puts `offline-outbox` and `offline-sync` behind real screens: save offline, watch the queue drain, then cause a conflict and a duplicate replay on purpose. Its README lists the screenshot set. Run it from that folder with `./gradlew :app:installDebug`. The `sample-field-ops` workflow builds it on its own, so it never slows the toolkit gate.
+
+Release history is in [`CHANGELOG.md`](CHANGELOG.md).
 
 ## Versions
 
-Pinned in `gradle/libs.versions.toml` at the time of writing: Kotlin 2.5.0, AGP 9.6.0-alpha08, Compose Multiplatform 1.13.0, Ktor 3.6.2, Koin 4.3.0-Beta1, kotlinx-coroutines 1.11.0, Room 2.8.5. The toolkit itself is version 2.0.0 (`VERSION`).
+Pinned in `gradle/libs.versions.toml` at the time of writing: Kotlin 2.5.0, AGP 9.6.0-alpha08, Compose Multiplatform 1.13.0, Ktor 3.6.2, Koin 4.3.0-Beta1, kotlinx-coroutines 1.11.0, Room 3.0.3. Every Android module compiles against Android 37.2 (`compileSdk` 37, minor API level 2). The toolkit itself is version 2.0.0 (`VERSION`).
 
 Apache License 2.0. See `LICENSE`.
+
+<!-- required-checks proof 2026-12-11: docs-only change -->
